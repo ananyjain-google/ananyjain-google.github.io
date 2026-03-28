@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <video id="video" width="320" height="240" autoplay></video>
+    <button id="snap">Capture & Send</button>
+    <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+
+        // 1. Get Camera Access
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { video.srcObject = stream; });
+
+        document.getElementById('snap').addEventListener('click', () => {
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, 320, 240);
+            
+            // 2. Convert to Base64
+            const imageData = canvas.toDataURL('image/png');
+
+            // 3. Send back to the Apps Script window
+            // Replace '*' with your specific Apps Script URL for better security
+            window.opener.postMessage(imageData, '*');
+            
+            alert("Photo sent! You can close this tab.");
+        });
+    </script>
+</body>
+</html>
